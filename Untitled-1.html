@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Rodinná kronika</title>
+
+<style>
+
+body{
+
+font-family:Arial;
+
+margin:0;
+
+padding:20px;
+
+text-align:center;
+
+background-image:url("rodinka.png");
+
+background-size:cover;
+
+background-position:center;
+
+background-attachment:fixed;
+
+}
+
+.overlay{
+
+background:rgba(255,255,255,0.85);
+
+min-height:100vh;
+
+padding:20px;
+
+}
+
+.container{
+
+max-width:600px;
+
+margin:auto;
+
+}
+
+input, textarea{
+
+width:100%;
+
+padding:10px;
+
+margin-top:10px;
+
+font-size:16px;
+
+border-radius:6px;
+
+border:1px solid #ccc;
+
+}
+
+button{
+
+margin-top:10px;
+
+padding:12px;
+
+font-size:16px;
+
+background:#ff4d6d;
+
+color:white;
+
+border:none;
+
+border-radius:8px;
+
+cursor:pointer;
+
+}
+
+.entry{
+
+background:white;
+
+margin-top:20px;
+
+padding:15px;
+
+border-radius:10px;
+
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+
+text-align:left;
+
+}
+
+.entry img{
+
+max-width:100%;
+
+border-radius:8px;
+
+margin-top:10px;
+
+}
+
+.date{
+
+font-size:12px;
+
+color:gray;
+
+margin-bottom:5px;
+
+}
+
+.delete{
+
+background:#444;
+
+margin-top:10px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="container">
+
+<h1>Naša cesta ❤️</h1>
+
+<input type="file" id="photo">
+
+<textarea id="text" placeholder="Napíš spomienku..."></textarea>
+
+<button onclick="saveEntry()">Uložiť spomienku</button>
+
+<div id="timeline"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let entries = JSON.parse(localStorage.getItem("entries")) || []
+
+function render(){
+
+const timeline = document.getElementById("timeline")
+
+timeline.innerHTML=""
+
+entries.forEach((entry,index)=>{
+
+const div = document.createElement("div")
+
+div.className="entry"
+
+div.innerHTML = `
+<div class="date">${entry.date}</div>
+<p>${entry.text}</p>
+<img src="${entry.image}">
+<br>
+<button class="delete" onclick="deleteEntry(${index})">Vymazať</button>
+`
+
+timeline.appendChild(div)
+
+})
+
+}
+
+function saveEntry(){
+
+const file = document.getElementById("photo").files[0]
+
+const text = document.getElementById("text").value
+
+if(!file){
+
+alert("Vyber fotku")
+
+return
+
+}
+
+const reader = new FileReader()
+
+reader.onload = function(e){
+
+const entry = {
+
+image:e.target.result,
+
+text:text,
+
+date:new Date().toLocaleString()
+
+}
+
+entries.unshift(entry)
+
+localStorage.setItem("entries", JSON.stringify(entries))
+
+render()
+
+}
+
+reader.readAsDataURL(file)
+
+document.getElementById("text").value=""
+
+}
+
+function deleteEntry(index){
+
+entries.splice(index,1)
+
+localStorage.setItem("entries", JSON.stringify(entries))
+
+render()
+
+}
+
+render()
+
+</script>
+
+</body>
+
+</html>
